@@ -1,10 +1,16 @@
 {
   "compilerOptions": {
-   "target": "es5",
-   "module": "ES2020",
-   "outDir": "./build",
-   "esModuleInterop": true, 
-   "forceConsistentCasingInFileNames": true,
-   "strict": true,
-  "skipLibCheck": true}
+    "target": "ES2020",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2020"],
+    "outDir": "build",
+    "rootDir": "src",
+    "types": ["node"],
+    "strict": true,
+    "noEmitOnError": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"]
 }

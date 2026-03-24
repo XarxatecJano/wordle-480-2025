@@ -1,24 +1,37 @@
-import express from 'express';
-import path from 'path';
-import {fileURLToPath} from 'url';
+import express, { Request, Response } from "express";
+import fs from "node:fs";
+import path from "node:path";
 
-const app:express.Application = express();
+const ROOT_DIR = process.cwd();
+const DIST_DIR = path.join(ROOT_DIR, "dist");
+const PUBLIC_DIR = path.join(ROOT_DIR, "public");
+const FRONTEND_DIR = fs.existsSync(DIST_DIR) ? DIST_DIR : PUBLIC_DIR;
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-app.use(express.static(__dirname));
-app.use(express.static(path.join(__dirname, "..", "public")));
+const app = express();
 
-app.get("/", (req: express.Request, res: express.Response)=>{
-    res.sendFile(path.join(__dirname,'..','public', 'index.html'));
-})
+app.use(express.static(FRONTEND_DIR));
 
-app.get("/winner", (req: express.Request, res: express.Response)=>{
-    res.sendFile(path.join(__dirname,'..','public', 'winner.html'));
-})
+app.get("/", (_req: Request, res: Response) => {
+  res.sendFile(path.join(FRONTEND_DIR, "index.html"));
+});
 
-app.get("/loser", (req: express.Request, res: express.Response)=>{
-    res.sendFile(path.join(__dirname,'..','public', 'loser.html'));
-})
+app.get("/winner", (_req: Request, res: Response) => {
+  res.redirect(302, "/winner.html");
+});
 
-app.listen(3000, ()=>{console.log("Wordle is listening at port 3000...")})
+app.get("/loser", (_req: Request, res: Response) => {
+  res.redirect(302, "/loser.html");
+});
+
+app.get("/health", (_req: Request, res: Response) => {
+  res.status(200).send("OK");
+});
+
+const PORT = Number(process.env.PORT) || 3000;
+if (process.env.NODE_ENV !== "test") {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log("Server ready on port " + PORT);
+  });
+}
+
+export default app;
